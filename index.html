@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Sefa Hoca ile Matematik Daha Eğlenceli</title>
+<meta name="claude:search" content="Telefonda oynanan, çok aşamalı bir matematik oyunu. Öğrenci doğal sayıları en yakın onluğa, yüzlüğe ve binliğe yuvarlar, yuvarlayarak toplama ve çıkarma tahmini yapar, tahmin problemleri çözer. Sorular her oyunda yeniden üretilir. Renkli, büyük butonlu, çoktan seçmeli bir quiz oyunudur.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fff8ec;--card:#fff;--ink:#2b2350;--sub:#6b6490;--main:#6c4ff6;--ok:#1fa971;--okbg:#dff7ec;--bad:#e5484d;--badbg:#fde8e8;--line:#e6dff7;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17142b;--card:#241f45;--ink:#f1eeff;--sub:#b3acd9;--main:#8f78ff;--ok:#43d39a;--okbg:#17382d;--bad:#ff7478;--badbg:#44202a;--line:#3a3366}}
+:root[data-theme="dark"]{--bg:#17142b;--card:#241f45;--ink:#f1eeff;--sub:#b3acd9;--main:#8f78ff;--ok:#43d39a;--okbg:#17382d;--bad:#ff7478;--badbg:#44202a;--line:#3a3366}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+#app{max-width:520px;margin:0 auto;padding:16px}
+h1{font-size:1.25rem;margin:4px 0 2px;text-align:center}
+.tag{text-align:center;color:var(--sub);font-size:.9rem;margin-bottom:12px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:18px;margin-bottom:12px}
+.big{font-size:3.2rem;text-align:center;line-height:1.1}
+.q{font-size:1.3rem;font-weight:700;line-height:1.45;margin:6px 0 4px}
+.sub{color:var(--sub);font-size:.95rem}
+.bar{height:12px;background:var(--line);border-radius:8px;overflow:hidden;margin:6px 0 4px}
+.bar i{display:block;height:100%;background:var(--main);transition:width .3s}
+.top{display:flex;justify-content:space-between;font-size:.95rem;color:var(--sub);font-weight:600}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+button{font:inherit;cursor:pointer}
+.opt{padding:18px 6px;font-size:1.35rem;font-weight:800;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.opt:active{transform:scale(.97)}
+.opt.ok{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.opt.bad{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+.go{width:100%;padding:16px;font-size:1.15rem;font-weight:800;border:0;border-radius:16px;background:var(--main);color:#fff;margin-top:8px}
+.fb{margin-top:12px;padding:12px 14px;border-radius:14px;font-size:1rem;line-height:1.5}
+.fb.ok{background:var(--okbg)}.fb.bad{background:var(--badbg)}
+.stars{font-size:2rem;text-align:center;letter-spacing:4px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+var $=function(s){return document.querySelector(s)};
+var rnd=function(a,b){return Math.floor(Math.random()*(b-a+1))+a};
+var pick=function(a){return a[rnd(0,a.length-1)]};
+var shuffle=function(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=rnd(0,i);var t=a[i];a[i]=a[j];a[j]=t}return a};
+var fmt=function(n){return n.toLocaleString("tr-TR")};
+var UNIT={10:"onluğa",100:"yüzlüğe",1000:"binliğe"};
+var rd=function(n,p){return Math.round(n/p)*p};
+
+function makeOpts(correct,cands,step){
+  var s=[correct];
+  shuffle(cands).forEach(function(c){if(s.length<4&&c>=0&&s.indexOf(c)<0)s.push(c)});
+  var k=1;
+  while(s.length<4){var c=correct+(k%2?1:-1)*Math.ceil(k/2)*step;if(c>=0&&s.indexOf(c)<0)s.push(c);k++}
+  return shuffle(s);
+}
+
+function roundQ(p){
+  var n;
+  do{n=p==10?rnd(11,998):p==100?rnd(101,9998):rnd(1001,99998)}while(n%p===0);
+  var lo=Math.floor(n/p)*p,hi=lo+p,c=rd(n,p);
+  var digit=Math.floor((n%p)/(p/10));
+  var why=fmt(n)+" sayısında "+(p==10?"birler":p==100?"onlar":"yüzler")+" basamağındaki rakam "+digit+". "+(digit>=5?"5 veya daha büyük olduğu için yukarı yuvarlanır":"5’ten küçük olduğu için aşağı yuvarlanır")+": "+fmt(c)+".";
+  return{text:fmt(n)+" sayısını en yakın "+(p==10?"onluğa":p==100?"yüzlüğe":"binliğe")+" yuvarlarsan kaç olur?",
+    opts:makeOpts(c,[c==lo?hi:lo,lo-p,hi+p],p),ans:c,why:why};
+}
+
+function pair(p){
+  var a,b,sub=Math.random()<.5;
+  var lo=p==10?12:p==100?120:1200,hi=p==10?98:p==100?980:9800;
+  do{a=rnd(lo,hi);b=rnd(lo,hi);if(sub&&a<b){var t=a;a=b;b=t}}
+  while(a%p===0||b%p===0||(sub&&rd(a,p)-rd(b,p)<=0));
+  return{a:a,b:b,sub:sub,ra:rd(a,p),rb:rd(b,p)};
+}
+function estOpts(o,p){
+  var est=o.sub?o.ra-o.rb:o.ra+o.rb;
+  var exact=o.sub?o.a-o.b:o.a+o.b;
+  var fl=function(n){return Math.floor(n/p)*p};
+  var wrong=o.sub?fl(o.a)-fl(o.b):fl(o.a)+fl(o.b);
+  return{est:est,opts:makeOpts(est,[exact,wrong,est+p,est-p],p),
+    why:fmt(o.a)+" ≈ "+fmt(o.ra)+", "+fmt(o.b)+" ≈ "+fmt(o.rb)+" → "+fmt(o.ra)+(o.sub?" − ":" + ")+fmt(o.rb)+" = "+fmt(est)};
+}
+function estQ(){
+  var p=pick([10,100,1000]),o=pair(p),r=estOpts(o,p);
+  return{text:UNIT[p].charAt(0).toUpperCase()+UNIT[p].slice(1)+" yuvarlayarak tahmin et: "+fmt(o.a)+(o.sub?" − ":" + ")+fmt(o.b)+" ≈ ?",opts:r.opts,ans:r.est,why:r.why};
+}
+var ADD=["Bir okulda {a} kız ve {b} erkek öğrenci var. Okulda yaklaşık kaç öğrenci var?","Ali {a} sayfa, Ayşe {b} sayfa kitap okudu. İkisi birlikte yaklaşık kaç sayfa okudu?","Markette {a} elma ve {b} armut var. Yaklaşık kaç meyve var?","Bir çiftlikte {a} tavuk ve {b} civciv var. Yaklaşık kaç hayvan var?","Bir kütüphanede {a} roman ve {b} hikâye kitabı var. Yaklaşık kaç kitap var?"];
+var SUB=["Bir otobüste {a} yolcu vardı, {b} yolcu indi. Otobüste yaklaşık kaç yolcu kaldı?","Kırtasiyede {a} defter vardı, {b} tanesi satıldı. Yaklaşık kaç defter kaldı?","Bahçede {a} çiçek vardı, {b} tanesi soldu. Yaklaşık kaç çiçek kaldı?","Bir kutuda {a} boncuk vardı, {b} tanesi kullanıldı. Yaklaşık kaç boncuk kaldı?","Bir stadyumda {a} seyirci vardı, {b} seyirci çıktı. Yaklaşık kaç seyirci kaldı?"];
+function probQ(){
+  var p=pick([10,100,100,1000]),o=pair(p),r=estOpts(o,p);
+  var t=pick(o.sub?SUB:ADD).replace("{a}",fmt(o.a)).replace("{b}",fmt(o.b));
+  return{text:t+" ("+UNIT[p].charAt(0).toUpperCase()+UNIT[p].slice(1)+" yuvarlayarak tahmin et.)",opts:r.opts,ans:r.est,why:r.why};
+}
+
+var STAGES=[
+ {name:"1. Aşama: Onluğa Yuvarla",emoji:"🔟",gen:function(){return roundQ(10)}},
+ {name:"2. Aşama: Yüzlüğe Yuvarla",emoji:"💯",gen:function(){return roundQ(100)}},
+ {name:"3. Aşama: Binliğe Yuvarla",emoji:"🚀",gen:function(){return roundQ(1000)}},
+ {name:"4. Aşama: Tahminle Toplama ve Çıkarma",emoji:"➕➖",gen:estQ},
+ {name:"5. Aşama: Tahmin Problemleri",emoji:"🧩",gen:probQ}
+];
+var PER=4,st,qi,score,cur,done,total=STAGES.length*PER,answered=0;
+
+function app(h){$("#app").innerHTML="<h1>🎲 Sefa Hoca ile<br>Matematik Daha Eğlenceli</h1>"+h}
+function home(){
+  app('<div class="tag">Yuvarlama ve Tahmin Oyunu</div><div class="card"><div class="big">🦉</div><p class="q" style="text-align:center">Hazır mısın şampiyon?</p><p class="sub" style="text-align:center">5 aşama var, her aşamada 4 soru. Sadece dokun, yazmana gerek yok. Yanlış yaparsan sorun değil, birlikte öğreniriz!</p><button class="go" onclick="newGame()">Oyuna Başla ▶</button></div>');
+}
+function newGame(){st=0;qi=0;score=0;answered=0;intro()}
+function intro(){
+  var s=STAGES[st];
+  app('<div class="card"><div class="big">'+s.emoji+'</div><p class="q" style="text-align:center">'+s.name+'</p><p class="sub" style="text-align:center">'+PER+' soru seni bekliyor.</p><div class="bar"><i style="width:'+(answered/total*100)+'%"></i></div><button class="go" onclick="ask()">Başla</button></div>');
+}
+function ask(){
+  cur=STAGES[st].gen();done=false;
+  var o=cur.opts.map(function(v,i){return '<button class="opt" data-v="'+v+'">'+fmt(v)+'</button>'}).join("");
+  app('<div class="card"><div class="top"><span>'+STAGES[st].name.split(":")[0]+' · Soru '+(qi+1)+'/'+PER+'</span><span>⭐ '+score+'</span></div><div class="bar"><i style="width:'+(answered/total*100)+'%"></i></div><p class="q">'+cur.text+'</p><div class="opts">'+o+'</div><div id="fb"></div><button id="nx" class="go hide" onclick="next()">Devam ▶</button></div>');
+  document.querySelectorAll(".opt").forEach(function(b){b.onclick=function(){pickAns(b)}});
+}
+var PRAISE=["Harikasın! 🎉","Süpersin! 🌟","Bravo! 👏","Tam isabet! 🎯","Muhteşem! 🚀"];
+function pickAns(b){
+  if(done)return;done=true;answered++;
+  var v=Number(b.dataset.v),ok=v===cur.ans;
+  if(ok)score++;
+  document.querySelectorAll(".opt").forEach(function(x){
+    if(Number(x.dataset.v)===cur.ans)x.classList.add("ok");
+    else if(x===b)x.classList.add("bad");
+  });
+  $("#fb").innerHTML='<div class="fb '+(ok?"ok":"bad")+'"><b>'+(ok?pick(PRAISE):"Olsun, bir bakalım 💪")+'</b><br>'+cur.why+'</div>';
+  $("#nx").classList.remove("hide");
+  $("#nx").scrollIntoView({block:"nearest",behavior:"smooth"});
+}
+function next(){
+  qi++;
+  if(qi>=PER){
+    qi=0;st++;
+    if(st>=STAGES.length)return end();
+    return intro();
+  }
+  ask();
+}
+function end(){
+  var r=score/total,stars=r>=.85?3:r>=.6?2:1;
+  var msg=stars==3?"Yuvarlama ustası oldun! 🏆":stars==2?"Çok güzel gidiyorsun! 💪":"Güzel başlangıç, bir daha deneyince daha da iyi olacak! 🌱";
+  app('<div class="card"><div class="big">🏆</div><p class="q" style="text-align:center">Oyunu bitirdin!</p><div class="stars">'+"⭐".repeat(stars)+"☆".repeat(3-stars)+'</div><p class="q" style="text-align:center">'+score+' / '+total+' doğru</p><p class="sub" style="text-align:center">'+msg+'</p><button class="go" onclick="newGame()">Yeni Sorularla Tekrar Oyna 🔄</button></div>');
+}
+home();
+</script>
+</body>
+</html>
